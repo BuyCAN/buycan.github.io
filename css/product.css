@@ -250,6 +250,20 @@
     line-height: 20px;
 }
 
+/* Unknown origin: a dashed grey outline with "?", not an empty (zero) bar */
+.percentage-unknown {
+    box-sizing: border-box;
+    height: 24px;
+    border: 2px dashed var(--muted-color);
+    border-radius: 12px;
+    margin: 15px 0;
+    color: var(--dark-gray);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+}
+
 /* Parent company information */
 .parent-company {
     background-color: var(--light-gray);

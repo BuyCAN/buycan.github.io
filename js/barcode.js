@@ -122,10 +122,15 @@ document.addEventListener('DOMContentLoaded', function() {
   } = data;
 
   // Basic info
-  const madeIn       = manufacturingInfo?.label || 'Unknown origin';
+  const label        = (manufacturingInfo?.label || '').trim();
   const explanation  = manufacturingInfo?.labelExplanation || '';
-  const percent      = manufacturingInfo?.percentageCanadian ?? 0;
+  const percent      = manufacturingInfo?.percentageCanadian;
   const confidence   = manufacturingInfo?.resultConfidence ?? 'Low';
+
+  // Unknown origin: no score, no label, or the label "Unknown" (same rule and
+  // words as the app). Shown as "?", never as 0, which means Imported.
+  const originUnknown = percent == null || !label || label.toLowerCase() === 'unknown';
+  const madeIn        = originUnknown ? 'Origin not confirmed' : label;
 
   // Lists of sources
   const manufacturingSources = manufacturingInfo?.sources || [];
@@ -161,12 +166,18 @@ document.addEventListener('DOMContentLoaded', function() {
       <!-- MANUFACTURING INFO -->
       <div class="manufacturing-info">
         <h4>${madeIn}</h4>
-        <p><strong>Confidence:</strong> ${confidence}</p>
-        <div class="percentage-bar-container">
-          <div class="percentage-bar" style="width:${percent}%">
-            <span class="percentage-label">${percent}% Canadian</span>
-          </div>
-        </div>
+        ${
+          originUnknown
+            ? '<div class="percentage-unknown">?</div>'
+            : `
+              <p><strong>Confidence:</strong> ${confidence}</p>
+              <div class="percentage-bar-container">
+                <div class="percentage-bar" style="width:${percent}%">
+                  <span class="percentage-label">${percent}% Canadian</span>
+                </div>
+              </div>
+            `
+        }
         <p class="explanation">${explanation}</p>
 
         ${
