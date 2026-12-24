@@ -185,8 +185,9 @@ function fetchProducts(append = false) {
                 const conf = item.manufacturingInfo?.result_confidence || "N/A";
                 const lbl = item.manufacturingInfo?.label || "No Label";
 
-                // % Canadian
-                const pct = item.manufacturingInfo?.percentageCanadian ?? "?";
+                // % Canadian ("?" when the origin is unknown, never 0)
+                const score = item.manufacturingInfo?.percentageCanadian;
+                const pct = score == null || lbl.trim().toLowerCase() === "unknown" ? "?" : `${score}%`;
 
                 // numScans
                 const scans = item.metadata?.numScans ?? 0;
@@ -209,7 +210,7 @@ function fetchProducts(append = false) {
                 <span>Label: ${lbl}</span>
               </div>
             </div>
-            <div class="product-percentage">${pct}%</div>
+            <div class="product-percentage">${pct}</div>
           `;
 
                 div.addEventListener('click', () => {
@@ -276,7 +277,8 @@ function loadProductDetails(barcode) {
             parentCompanyExplanation.value = product.parentCompany?.explanation || "";
             companyTags.value = product.parentCompany?.tags?.join(", ") || "";
 
-            percentageCanadian.value = product.manufacturingInfo?.percentageCanadian || "";
+            // Blank means unknown origin; a real 0 (Imported) must show as 0
+            percentageCanadian.value = product.manufacturingInfo?.percentageCanadian ?? "";
             labelField.value = product.manufacturingInfo?.label || "";
             labelDescription.value = product.manufacturingInfo?.labelDescription || "";
             manufacturingConfidence.value = product.manufacturingInfo?.result_confidence || "";
@@ -361,7 +363,7 @@ function storeOriginalValues(product) {
         "parent-company-explanation": product.parentCompany?.explanation || "",
         "company-tags": product.parentCompany?.tags?.join(", ") || "",
 
-        "percentage-canadian": product.manufacturingInfo?.percentageCanadian || "",
+        "percentage-canadian": product.manufacturingInfo?.percentageCanadian ?? "",
         "label": product.manufacturingInfo?.label || "",
         "label-description": product.manufacturingInfo?.labelDescription || "",
         "manufacturing-confidence": product.manufacturingInfo?.result_confidence || "",
